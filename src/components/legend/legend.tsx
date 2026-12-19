@@ -67,7 +67,7 @@ interface DispatchProps {
   dispatch: AppDispatch;
 }
 
-class Legend extends React.Component<StateProps & DispatchProps & SuppliedProps> {
+export class Legend extends React.Component<StateProps & DispatchProps & SuppliedProps> {
   constructor(props: StateProps & DispatchProps & SuppliedProps) {
     super(props);
     this.handleLegendItemOnClick = this.handleLegendItemOnClick.bind(this);
@@ -247,7 +247,14 @@ class Legend extends React.Component<StateProps & DispatchProps & SuppliedProps>
       borderRadius: 4,
       overflow: "hidden", // keeps the rounded corners over the (square) child SVGs
       zIndex: 1000,
-      userSelect: "none"
+      userSelect: "none",
+      /* The container can be wider than the painted legend (the title row is as
+       * wide as its text, while the swatch background is only `legendWidth`
+       * wide), so the container itself must not swallow pointer events: only
+       * the painted sections below re-enable them. Otherwise the transparent
+       * part of the container blocks hovering the tree/map/measurements behind
+       * it. */
+      pointerEvents: "none"
     };
     // vertical = top or bottom, horizontal = left or right
     const { vertical, horizontal } =  this.props.legendPlacement;
@@ -298,6 +305,7 @@ class Legend extends React.Component<StateProps & DispatchProps & SuppliedProps>
             padding: "4px 10px",
             backgroundColor: BACKGROUND_FILL,
             cursor: "pointer",
+            pointerEvents: "auto",
           }}
         >
           <Title text={mainTitle} />
@@ -306,7 +314,16 @@ class Legend extends React.Component<StateProps & DispatchProps & SuppliedProps>
 
         {/* color-by swatches */}
         {show && sectionSwatches &&
-          <div style={{maxHeight: swatchHeights.displayedHeight, overflowY: swatchHeights.scrollable ? "auto" : "hidden", overflowX: "hidden"}}>
+          <div
+            id="LegendSwatches"
+            style={{
+              width: legendWidth, // so the hit area matches the painted background
+              pointerEvents: "auto",
+              maxHeight: swatchHeights.displayedHeight,
+              overflowY: swatchHeights.scrollable ? "auto" : "hidden",
+              overflowX: "hidden"
+            }}
+          >
             <svg width={legendWidth} height={swatchHeights.fullHeight} style={{ display: "block" }}>
               <Background width={legendWidth} height={swatchHeights.fullHeight} />
               {this.legendItems({ height: swatchHeights.fullHeight, nColumns})}
@@ -322,6 +339,7 @@ class Legend extends React.Component<StateProps & DispatchProps & SuppliedProps>
               justifyContent: alignRight ? "flex-end" : "flex-start",
               padding: "4px 10px",
               backgroundColor: BACKGROUND_FILL,
+              pointerEvents: "auto",
             }}
           >
             <Title text={demesTitle} />

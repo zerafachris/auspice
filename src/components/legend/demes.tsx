@@ -44,7 +44,7 @@ const Demes = ({ maxDemeCount, demeRadiusFn, availableWidth, availableHeight }: 
   const circles = _dropCrowdedLabels(values, demeRadiusFn, bottomY, MIN_LABEL_GAP);
 
   return (
-    <svg width={availableWidth} height={height} style={{ display: "block" }}>
+    <svg width={availableWidth} height={height} style={{ display: "block", pointerEvents: "auto" }}>
       <Background width={availableWidth} height={height} />
       <g id="LegendDemesContainer">
         {/* Circles, drawn largest-first so smaller ones sit "in front". They're
