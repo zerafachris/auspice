@@ -1,4 +1,5 @@
 import { getUrlFromNode, getAccessionFromNode, getBranchMutations, categoriseSeqChanges } from "../src/util/treeMiscHelpers";
+import { buildGisaidEpiIslUrl } from "../src/components/tree/infoPanels/click";
 import { treeJsonToState } from "../src/util/treeJsonProcessing";
 import { parseIntervalsOfNsOrGaps } from "../src/components/tree/infoPanels/MutationTable";
 
@@ -193,4 +194,24 @@ test("Parse intervals of gaps or Ns", () => {
     .toStrictEqual(
       [{start: 3, end: 5, count: 3, char: '-'}, {start: 7, end: 8, count: 2, char: '-'}]
     );
+});
+
+describe('buildGisaidEpiIslUrl', () => {
+  test('returns null for invalid input', () => {
+    expect(buildGisaidEpiIslUrl(null)).toBeNull();
+    expect(buildGisaidEpiIslUrl(undefined)).toBeNull();
+    expect(buildGisaidEpiIslUrl('')).toBeNull();
+  });
+
+  test('returns the universally valid GISAID URL for a SARS-CoV-2 EPI ISL', () => {
+    expect(buildGisaidEpiIslUrl('EPI_ISL_406798')).toBe('https://gisaid.org');
+  });
+
+  test('returns the universally valid GISAID URL for a flu EPI ISL (previously an invalid epicov.org acknowledgement URL)', () => {
+    expect(buildGisaidEpiIslUrl('EPI_ISL_20559174')).toBe('https://gisaid.org');
+  });
+
+  test('returns the universally valid GISAID URL for a long EPI ISL', () => {
+    expect(buildGisaidEpiIslUrl('EPI_ISL_2839998')).toBe('https://gisaid.org');
+  });
 });

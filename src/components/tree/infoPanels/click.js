@@ -33,6 +33,15 @@ export const stopProp = (e) => {
   if (e.stopPropagation) {e.stopPropagation();}
 };
 
+// Build the URL for a GISAID EPI ISL. The epicov.org acknowledgement JSON endpoint is
+// EpiCoV/SARS-CoV-2 specific and is not valid for other pathogens (e.g. flu), so link to the
+// universally valid GISAID site instead. The acknowledgement data itself is still captured in
+// downloads via metadata provenance.
+export function buildGisaidEpiIslUrl(gisaidEpiIsl) {
+  if (!isValueValid(gisaidEpiIsl)) return null;
+  return "https://gisaid.org";
+}
+
 /* min width to get "collection date" on 1 line: 120 */
 const item = (key, value, href) => (
   <tr key={key}>
@@ -62,16 +71,7 @@ const AccessionAndUrl = ({node}) => {
   let gisaid_epi_isl_url = null;
   let genbank_accession_url = null;
   if (isValueValid(gisaid_epi_isl)) {
-    const gisaid_accession_regex = new RegExp('EPI_ISL_[0-9]{5,}');
-    if (gisaid_accession_regex.test(gisaid_epi_isl)) {
-      const gisaid_epi_isl_number = gisaid_epi_isl.split("_")[2];
-      // slice has to count from the end of the string rather than the beginning to deal with EPI ISLs of different lengths, eg
-      // https://www.epicov.org/acknowledgement/67/98/EPI_ISL_406798.json
-      // https://www.epicov.org/acknowledgement/99/98/EPI_ISL_2839998.json
-      gisaid_epi_isl_url = "https://www.epicov.org/acknowledgement/" + gisaid_epi_isl_number.slice(-4, -2) + "/" + gisaid_epi_isl_number.slice(-2) + "/" + gisaid_epi_isl + ".json";
-    } else {
-      gisaid_epi_isl_url = "https://gisaid.org";
-    }
+    gisaid_epi_isl_url = buildGisaidEpiIslUrl(gisaid_epi_isl);
   }
   if (isValueValid(genbank_accession)) {
     genbank_accession_url = "https://www.ncbi.nlm.nih.gov/nuccore/" + genbank_accession;
